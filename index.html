@@ -11,18 +11,21 @@ html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; oversc
 body { display: flex; flex-direction: column; }
 button, input, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
+button svg, a svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: butt; stroke-linejoin: miter; pointer-events: none; }
+.del svg { width: 12px; height: 12px; }
+#btnImage svg, .waBox a svg { width: 20px; height: 20px; }
+footer button svg { width: 19px; height: 19px; }
 header { height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-bottom: 1px solid #2a2a2a; }
 header { gap: 6px; }
 header span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: 11px; color: #777; }
-.btn.icon { width: 30px; padding: 0; font-size: 17px; }
+.btn.icon { width: 30px; padding: 0; }
 .btn:disabled { opacity: .35; }
 .item { position: relative; flex-shrink: 0; display: flex; }
-.del { position: absolute; top: 0; right: 0; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 0 3px; background: #000c; color: #fff; font-size: 13px; line-height: 1; }
-#btnImage { font-size: 22px; color: #999; border: 1px dashed #555; }
+.del { position: absolute; top: 0; right: 0; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; color: #fff; }
+#btnImage { display: flex; align-items: center; justify-content: center; background: none; color: #999; }
 #fontList .item > button:first-child:not(:only-child) { padding-right: 24px; }
-.btn { height: 28px; padding: 0 12px; border: 1px solid #3a3a3a; border-radius: 4px; font-size: 12px; white-space: nowrap; }
-.btn:active { background: #2c2c2c; }
-.btn.solid { background: #e6e6e6; border-color: #e6e6e6; color: #151515; font-weight: 600; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 6px; }
+.btn:active { opacity: .6; }
 main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
 #canvas { width: min(100cqw - 20px, 100cqh - 16px, 460px); aspect-ratio: 1; touch-action: none; cursor: move; outline: 1px solid #333; background: repeating-conic-gradient(#202020 0 25%, #1a1a1a 0 50%) 0 0 / 16px 16px; }
 #dock { flex-shrink: 0; border-top: 1px solid #2a2a2a; background: #1b1b1b; }
@@ -44,10 +47,9 @@ input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: #4
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: #e6e6e6; }
 input[type="range"]::-moz-range-track { height: 2px; background: #444; }
 input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #e6e6e6; }
-.seg { display: flex; margin: 6px 0; border: 1px solid #333; border-radius: 4px; overflow: hidden; }
-.seg button { flex: 1; height: 26px; font-size: 11px; color: #8c8c8c; }
-.seg button + button { border-left: 1px solid #333; }
-.seg button.active { background: #333; color: #fff; }
+.seg { display: flex; margin: 6px 0; }
+.seg button { flex: 1; height: 26px; display: flex; align-items: center; justify-content: center; color: #8c8c8c; }
+.seg button.active { color: #fff; }
 #picker { display: none; margin-top: 4px; }
 #spectrum { height: 84px; border-radius: 3px; position: relative; touch-action: none; }
 #hue { height: 12px; margin: 10px 7px; border-radius: 6px; position: relative; touch-action: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
@@ -60,20 +62,20 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
 #fontList button:not(.del) { flex-shrink: 0; height: 32px; padding: 0 12px; border: 1px solid #333; border-radius: 3px; font-size: 16px; white-space: nowrap; }
 #fontList button.active { border-color: #e6e6e6; background: #2c2c2c; }
 footer { height: 46px; flex-shrink: 0; display: flex; border-top: 1px solid #2a2a2a; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
-footer button { flex: 1; font-size: 12px; color: #808080; border-top: 2px solid transparent; }
-footer button.active { color: #fff; border-top-color: #e6e6e6; }
+footer button { flex: 1; display: flex; align-items: center; justify-content: center; color: #808080; }
+footer button.active { color: #fff; }
 #editModal { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; background: #151515; }
 .editBar { position: relative; display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid #2a2a2a; }
 .editBar .push { margin-left: auto; }
-#effectMenu { display: none; position: absolute; top: 42px; left: 8px; min-width: 110px; flex-direction: column; background: #222; border: 1px solid #3a3a3a; border-radius: 4px; z-index: 1; }
-#effectMenu button { padding: 10px 14px; text-align: left; }
-#effectMenu button.active { background: #333; }
+#effectMenu { display: none; position: absolute; top: 42px; left: 8px; min-width: 48px; flex-direction: column; background: #222; border: 1px solid #3a3a3a; border-radius: 4px; z-index: 1; }
+#effectMenu button { padding: 10px 14px; display: flex; align-items: center; justify-content: center; color: #8c8c8c; }
+#effectMenu button.active { color: #fff; }
 #textInput { flex: 1; width: 100%; padding: 16px; background: transparent; border: 0; outline: none; resize: none; font-size: 22px; -webkit-user-select: text; user-select: text; }
 #waOverlay { display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center; background: rgba(0, 0, 0, .86); padding: 24px; }
 .waBox { width: 100%; max-width: 290px; padding: 20px; background: #1b1b1b; border: 1px solid #333; border-radius: 6px; }
 .waBox h3 { font-size: 15px; margin-bottom: 8px; }
 .waBox p { font-size: 12px; line-height: 1.5; color: #999; margin-bottom: 16px; }
-.waBox a { display: block; padding: 10px; border-radius: 4px; background: #e6e6e6; color: #151515; text-align: center; text-decoration: none; font-weight: 600; }
+.waBox a { display: flex; width: fit-content; margin: 0 auto; padding: 8px; color: #e6e6e6; text-decoration: none; }
 #toast { position: fixed; left: 50%; top: 50px; z-index: 30; transform: translateX(-50%); padding: 8px 12px; background: #e6e6e6; color: #151515; border-radius: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; display: none; }
 :focus-visible { outline: 2px solid #e6e6e6; outline-offset: 1px; }
 </style>
@@ -83,20 +85,20 @@ footer button.active { color: #fff; border-top-color: #e6e6e6; }
     <div class="waBox">
         <h3>Wajib follow saluran WA</h3>
         <p>Untuk menggunakan Logo Editor, silakan follow saluran WhatsApp kami terlebih dahulu.</p>
-        <a id="btnFollow" href="https://whatsapp.com/channel/0029Vb6t3YqIXnluSByJvh1g" target="_blank" rel="noopener">Follow sekarang</a>
+        <a id="btnFollow" href="https://whatsapp.com/channel/0029Vb6t3YqIXnluSByJvh1g" target="_blank" rel="noopener" aria-label="Follow sekarang"><svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-9 9M17 13v6H5V7h6"/></svg></a>
     </div>
 </div>
 <header>
-    <button class="btn" id="btnUpload">Pasang font</button>
+    <button class="btn" id="btnUpload" aria-label="Pasang font"><svg viewBox="0 0 24 24"><path d="M3.5 18.5L9 5.5l5.5 13M5.4 14h7.2M18 5.5v6M15 8.5h6"/></svg></button>
     <input type="file" id="fontInput" multiple accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2,application/x-font-ttf,application/x-font-otf,application/vnd.ms-opentype,application/octet-stream" hidden>
     <span>Web by Suki</span>
-    <button class="btn icon" id="btnUndo" aria-label="Undo">↶</button>
-    <button class="btn icon" id="btnRedo" aria-label="Redo">↷</button>
-    <button class="btn solid" id="btnSave">Simpan</button>
+    <button class="btn icon" id="btnUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8.5 13.5L4 9l4.5-4.5M4 9h10.5a5 5 0 0 1 0 10H12"/></svg></button>
+    <button class="btn icon" id="btnRedo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M15.5 13.5L20 9l-4.5-4.5M20 9H9.5a5 5 0 0 0 0 10H12"/></svg></button>
+    <button class="btn" id="btnSave" aria-label="Simpan"><svg viewBox="0 0 24 24"><path d="M12 4v10.5M7.5 10L12 14.5 16.5 10M4.5 15.5v4h15v-4"/></svg></button>
 </header>
 <main><canvas id="canvas"></canvas></main>
 <div id="dock">
-    <div id="gallery"><button class="thumb" id="btnImage" aria-label="Tambah gambar">+</button></div>
+    <div id="gallery"><button class="thumb" id="btnImage" aria-label="Tambah gambar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     <input type="file" id="imageInput" accept="image/*" hidden>
     <div id="panel">
         <div class="sec" data-sec="texture">
@@ -106,9 +108,9 @@ footer button.active { color: #fff; border-top-color: #e6e6e6; }
         <div class="sec" data-sec="font">
             <div id="fontList"></div>
             <div class="seg" data-seg="align">
-                <button data-value="left">Kiri</button>
-                <button data-value="center">Tengah</button>
-                <button data-value="right">Kanan</button>
+                <button data-value="left" aria-label="Kiri"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+                <button data-value="center" aria-label="Tengah"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+                <button data-value="right" aria-label="Kanan"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
             </div>
             <div class="grid">
                 <label class="ctl">Size<output></output><input type="range" data-key="size" min="10" max="200"></label>
@@ -123,13 +125,13 @@ footer button.active { color: #fff; border-top-color: #e6e6e6; }
                 <label class="ctl">Opacity<output></output><input type="range" data-key="strokeOpacity" min="0" max="100"></label>
             </div>
             <div class="seg" data-seg="join">
-                <button data-value="round">Bulat</button>
-                <button data-value="miter">Tajam</button>
-                <button data-value="bevel">Potong</button>
+                <button data-value="round" aria-label="Bulat"><svg viewBox="0 0 24 24"><path d="M5 19h6v-8h8V5h-8a6 6 0 0 0-6 6z"/></svg></button>
+                <button data-value="miter" aria-label="Tajam"><svg viewBox="0 0 24 24"><path d="M5 19h6v-8h8V5H5z"/></svg></button>
+                <button data-value="bevel" aria-label="Potong"><svg viewBox="0 0 24 24"><path d="M5 19h6v-8h8V5h-9l-5 5z"/></svg></button>
             </div>
             <div class="seg" data-seg="strokeTarget">
-                <button data-value="stroke">Warna width</button>
-                <button data-value="outer">Warna outer</button>
+                <button data-value="stroke" aria-label="Warna width"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" opacity=".32"/><rect x="7.5" y="7.5" width="9" height="9"/></svg></button>
+                <button data-value="outer" aria-label="Warna outer"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17"/><rect x="7.5" y="7.5" width="9" height="9" opacity=".32"/></svg></button>
             </div>
         </div>
         <div class="sec" data-sec="shadow">
@@ -152,24 +154,24 @@ footer button.active { color: #fff; border-top-color: #e6e6e6; }
     </div>
 </div>
 <footer>
-    <button data-tab="color">Color</button>
-    <button data-tab="texture">Texture</button>
-    <button data-tab="font">Font</button>
-    <button id="btnEdit">Edit</button>
-    <button data-tab="stroke">Stroke</button>
-    <button data-tab="shadow">Shadow</button>
+    <button data-tab="color" aria-label="Color"><svg viewBox="0 0 24 24"><path d="M12 3.5L16.7 11.1A5.5 5.5 0 1 1 7.3 11.1Z"/></svg></button>
+    <button data-tab="texture" aria-label="Texture"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12l8-8M4 20L20 4M12 20l8-8"/></svg></button>
+    <button data-tab="font" aria-label="Font"><svg viewBox="0 0 24 24"><path d="M5 7.5V5h14v2.5M12 5v14M9 19h6"/></svg></button>
+    <button id="btnEdit" aria-label="Edit"><svg viewBox="0 0 24 24"><path d="M16 4l4 4L8 20H4v-4zM13.5 6.5l4 4"/></svg></button>
+    <button data-tab="stroke" aria-label="Stroke"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><rect x="8.5" y="8.5" width="7" height="7"/></svg></button>
+    <button data-tab="shadow" aria-label="Shadow"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="12"/><path d="M16 8h4v12H8v-4M8 20l4-4M12 20l8-8M16 20l4-4M16 12l4-4"/></svg></button>
 </footer>
 <div id="editModal">
     <div class="editBar">
-        <button class="btn" id="btnEffect">Efek</button>
+        <button class="btn" id="btnEffect" aria-label="Efek"><svg viewBox="0 0 24 24"><circle cx="9.2" cy="12" r="5.5"/><circle cx="14.8" cy="12" r="5.5"/></svg></button>
         <div id="effectMenu">
-            <button data-effect="0" class="active">None</button>
-            <button data-effect="1">Black 1</button>
-            <button data-effect="2">Black 2</button>
+            <button data-effect="0" class="active" aria-label="None"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M6.7 17.3L17.3 6.7"/></svg></button>
+            <button data-effect="1" aria-label="Black 1"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15"/><path d="M10.2 9.8L12 8.2v7.6M9.8 15.8h4.4"/></svg></button>
+            <button data-effect="2" aria-label="Black 2"><svg viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15"/><path d="M9.4 10.2c0-1.2 1.1-2 2.6-2s2.6.8 2.6 2c0 1.8-5.2 3.1-5.2 5.6h5.2"/></svg></button>
         </div>
-        <button class="btn" id="btnClear">Hapus</button>
-        <button class="btn push" id="btnCancel">Cancel</button>
-        <button class="btn solid" id="btnOk">OK</button>
+        <button class="btn" id="btnClear" aria-label="Hapus"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9 7V4.5h6V7M7 7l1 13h8l1-13M10.5 10.5v6M13.5 10.5v6"/></svg></button>
+        <button class="btn push" id="btnCancel" aria-label="Cancel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button class="btn" id="btnOk" aria-label="OK"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     </div>
     <textarea id="textInput" spellcheck="false"></textarea>
 </div>
@@ -514,7 +516,7 @@ function withDelete(main, label, action) {
     const remove = document.createElement('button');
     item.className = 'item';
     remove.className = 'del';
-    remove.textContent = '×';
+    remove.innerHTML = '<svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
     remove.setAttribute('aria-label', label);
     remove.addEventListener('click', () => {
         if (!confirm(label + '?')) return;
