@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#151515">
+<title>Logo By Suki</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #151515; color: #e6e6e6; font: 13px system-ui, sans-serif; }
+body { display: flex; flex-direction: column; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+header { height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-bottom: 1px solid #2a2a2a; }
+header { gap: 6px; }
+header span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: 11px; color: #777; }
+.btn.icon { width: 30px; padding: 0; font-size: 17px; }
+.btn:disabled { opacity: .35; }
+.item { position: relative; flex-shrink: 0; display: flex; }
+.del { position: absolute; top: 0; right: 0; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 0 3px; background: #000c; color: #fff; font-size: 13px; line-height: 1; }
+#btnImage { font-size: 22px; color: #999; border: 1px dashed #555; }
+#fontList .item > button:first-child:not(:only-child) { padding-right: 24px; }
+.btn { height: 28px; padding: 0 12px; border: 1px solid #3a3a3a; border-radius: 4px; font-size: 12px; white-space: nowrap; }
+.btn:active { background: #2c2c2c; }
+.btn.solid { background: #e6e6e6; border-color: #e6e6e6; color: #151515; font-weight: 600; }
+main { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+#canvas { width: min(100cqw - 20px, 100cqh - 16px, 460px); aspect-ratio: 1; touch-action: none; cursor: move; outline: 1px solid #333; background: repeating-conic-gradient(#202020 0 25%, #1a1a1a 0 50%) 0 0 / 16px 16px; }
+#dock { flex-shrink: 0; border-top: 1px solid #2a2a2a; background: #1b1b1b; }
+#gallery { height: 68px; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+#gallery::-webkit-scrollbar, #fontList::-webkit-scrollbar { display: none; }
+.thumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: 3px; overflow: hidden; background: #252525; }
+.thumb.active { outline: 2px solid #e6e6e6; outline-offset: -2px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.thumb.active img { padding: 3px; }
+#panel { display: none; max-height: clamp(188px, calc(100dvh - 100vw - 86px), 320px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 12px; }
+.sec { display: none; }
+.sec.active { display: block; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 4px; }
+.ctl { display: grid; grid-template-columns: 1fr auto; align-items: center; font-size: 11px; color: #8c8c8c; }
+.ctl output { color: #e6e6e6; font-variant-numeric: tabular-nums; }
+.ctl input { grid-column: 1 / -1; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; touch-action: pan-y; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: #444; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: #e6e6e6; }
+input[type="range"]::-moz-range-track { height: 2px; background: #444; }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #e6e6e6; }
+.seg { display: flex; margin: 6px 0; border: 1px solid #333; border-radius: 4px; overflow: hidden; }
+.seg button { flex: 1; height: 26px; font-size: 11px; color: #8c8c8c; }
+.seg button + button { border-left: 1px solid #333; }
+.seg button.active { background: #333; color: #fff; }
+#picker { display: none; margin-top: 4px; }
+#spectrum { height: 84px; border-radius: 3px; position: relative; touch-action: none; }
+#hue { height: 12px; margin: 10px 7px; border-radius: 6px; position: relative; touch-action: none; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; outline: 1px solid #000; transform: translate(-50%, -50%); pointer-events: none; }
+#hue .dot { top: 50%; }
+.hexRow { display: flex; gap: 6px; }
+#preview { width: 28px; height: 28px; flex-shrink: 0; border-radius: 3px; border: 1px solid #444; }
+#hex { flex: 1; min-width: 0; height: 28px; padding: 0 8px; background: #252525; border: 1px solid #333; border-radius: 3px; outline: none; -webkit-user-select: text; user-select: text; }
+#fontList { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
+#fontList button:not(.del) { flex-shrink: 0; height: 32px; padding: 0 12px; border: 1px solid #333; border-radius: 3px; font-size: 16px; white-space: nowrap; }
+#fontList button.active { border-color: #e6e6e6; background: #2c2c2c; }
+footer { height: 46px; flex-shrink: 0; display: flex; border-top: 1px solid #2a2a2a; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
+footer button { flex: 1; font-size: 12px; color: #808080; border-top: 2px solid transparent; }
+footer button.active { color: #fff; border-top-color: #e6e6e6; }
+#editModal { display: none; position: fixed; inset: 0; z-index: 10; flex-direction: column; background: #151515; }
+.editBar { position: relative; display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid #2a2a2a; }
+.editBar .push { margin-left: auto; }
+#effectMenu { display: none; position: absolute; top: 42px; left: 8px; min-width: 110px; flex-direction: column; background: #222; border: 1px solid #3a3a3a; border-radius: 4px; z-index: 1; }
+#effectMenu button { padding: 10px 14px; text-align: left; }
+#effectMenu button.active { background: #333; }
+#textInput { flex: 1; width: 100%; padding: 16px; background: transparent; border: 0; outline: none; resize: none; font-size: 22px; -webkit-user-select: text; user-select: text; }
+#waOverlay { display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center; background: rgba(0, 0, 0, .86); padding: 24px; }
+.waBox { width: 100%; max-width: 290px; padding: 20px; background: #1b1b1b; border: 1px solid #333; border-radius: 6px; }
+.waBox h3 { font-size: 15px; margin-bottom: 8px; }
+.waBox p { font-size: 12px; line-height: 1.5; color: #999; margin-bottom: 16px; }
+.waBox a { display: block; padding: 10px; border-radius: 4px; background: #e6e6e6; color: #151515; text-align: center; text-decoration: none; font-weight: 600; }
+#toast { position: fixed; left: 50%; top: 50px; z-index: 30; transform: translateX(-50%); padding: 8px 12px; background: #e6e6e6; color: #151515; border-radius: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; display: none; }
+:focus-visible { outline: 2px solid #e6e6e6; outline-offset: 1px; }
+</style>
+</head>
+<body>
+<div id="waOverlay">
+    <div class="waBox">
+        <h3>Wajib follow saluran WA</h3>
+        <p>Untuk menggunakan Logo Editor, silakan follow saluran WhatsApp kami terlebih dahulu.</p>
+        <a id="btnFollow" href="https://whatsapp.com/channel/0029Vb6t3YqIXnluSByJvh1g" target="_blank" rel="noopener">Follow sekarang</a>
+    </div>
+</div>
+<header>
+    <button class="btn" id="btnUpload">Pasang font</button>
+    <input type="file" id="fontInput" multiple accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2,application/x-font-ttf,application/x-font-otf,application/vnd.ms-opentype,application/octet-stream" hidden>
+    <span>Web by Suki</span>
+    <button class="btn icon" id="btnUndo" aria-label="Undo">↶</button>
+    <button class="btn icon" id="btnRedo" aria-label="Redo">↷</button>
+    <button class="btn solid" id="btnSave">Simpan</button>
+</header>
+<main><canvas id="canvas"></canvas></main>
+<div id="dock">
+    <div id="gallery"><button class="thumb" id="btnImage" aria-label="Tambah gambar">+</button></div>
+    <input type="file" id="imageInput" accept="image/*" hidden>
+    <div id="panel">
+        <div class="sec" data-sec="font">
+            <div id="fontList"></div>
+            <div class="seg" data-seg="align">
+                <button data-value="left">Kiri</button>
+                <button data-value="center">Tengah</button>
+                <button data-value="right">Kanan</button>
+            </div>
+            <div class="grid">
+                <label class="ctl">Size<output></output><input type="range" data-key="size" min="10" max="200"></label>
+                <label class="ctl">Spacing<output></output><input type="range" data-key="spacing" min="-10" max="50"></label>
+                <label class="ctl">Opacity<output></output><input type="range" data-key="opacity" min="0" max="100"></label>
+            </div>
+        </div>
+        <div class="sec" data-sec="stroke">
+            <div class="grid">
+                <label class="ctl">Width<output></output><input type="range" data-key="strokeWidth" min="0" max="20" step="0.5"></label>
+                <label class="ctl">Outer<output></output><input type="range" data-key="outerWidth" min="0" max="20" step="0.5"></label>
+                <label class="ctl">Opacity<output></output><input type="range" data-key="strokeOpacity" min="0" max="100"></label>
+            </div>
+            <div class="seg" data-seg="join">
+                <button data-value="round">Bulat</button>
+                <button data-value="miter">Tajam</button>
+                <button data-value="bevel">Potong</button>
+            </div>
+            <div class="seg" data-seg="strokeTarget">
+                <button data-value="stroke">Warna width</button>
+                <button data-value="outer">Warna outer</button>
+            </div>
+        </div>
+        <div class="sec" data-sec="shadow">
+            <div class="grid">
+                <label class="ctl">X<output></output><input type="range" data-key="shadowX" min="-40" max="40"></label>
+                <label class="ctl">Y<output></output><input type="range" data-key="shadowY" min="-40" max="40"></label>
+                <label class="ctl">Blur<output></output><input type="range" data-key="shadowBlur" min="0" max="50"></label>
+                <label class="ctl">3D<output></output><input type="range" data-key="shadowDepth" min="0" max="30"></label>
+                <label class="ctl">Opacity<output></output><input type="range" data-key="shadowOpacity" min="0" max="100"></label>
+            </div>
+        </div>
+        <div id="picker">
+            <div id="spectrum"><div class="dot"></div></div>
+            <div id="hue"><div class="dot"></div></div>
+            <div class="hexRow">
+                <div id="preview"></div>
+                <input id="hex" type="text" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Kode warna">
+            </div>
+        </div>
+    </div>
+</div>
+<footer>
+    <button data-tab="color">Color</button>
+    <button data-tab="font">Font</button>
+    <button id="btnEdit">Edit</button>
+    <button data-tab="stroke">Stroke</button>
+    <button data-tab="shadow">Shadow</button>
+</footer>
+<div id="editModal">
+    <div class="editBar">
+        <button class="btn" id="btnEffect">Efek</button>
+        <div id="effectMenu">
+            <button data-effect="0" class="active">None</button>
+            <button data-effect="1">Black 1</button>
+            <button data-effect="2">Black 2</button>
+        </div>
+        <button class="btn" id="btnClear">Hapus</button>
+        <button class="btn push" id="btnCancel">Cancel</button>
+        <button class="btn solid" id="btnOk">OK</button>
+    </div>
+    <textarea id="textInput" spellcheck="false"></textarea>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const $$ = selector => document.querySelectorAll(selector);
+const BASE = 360;
+const EXPORT = 1520;
+const FONT_FILES = ['Road_Rage.otf', 'kill the noise.ttf'];
+const EFFECTS = ['', 'https://i.ibb.co.com/dsqQpTrg/20260922-131425.png', 'https://i.ibb.co.com/cP6Y3T8/20260922-131353.png'];
+const GALLERY = [
+    'https://i.ibb.co.com/m5dsRdqb/20260224-193802.png',
+    'https://i.ibb.co.com/m5933rRv/20260224-193819.png',
+    'https://i.ibb.co.com/pjW4XWbN/20260224-193836.png',
+    'https://i.ibb.co.com/YBrd3jCD/20260224-193902.png',
+    'https://i.ibb.co.com/Y4Z0r5S4/20260224-193917.jpg',
+    'https://i.ibb.co.com/yF4tLtVK/20260224-211302.png',
+    'https://i.ibb.co.com/jvQ438K9/c9ab88de2a23ee4d34012a0c3ffe7244.jpg',
+    'https://i.ibb.co.com/21KyKh3v/ccd9a1b5d0b7a587063aed31f129df5e.jpg',
+    'https://i.ibb.co.com/99jQ3DM5/6963863e26f7c3bc031c8c693c8304fb.jpg',
+    'https://i.ibb.co.com/MxbdMVhr/20260224-211242.jpg',
+    'https://i.ibb.co.com/Nvz4KGq/20260224-214309.jpg',
+    'https://i.ibb.co.com/JFpD7rbb/20260224-214322.jpg',
+    'https://i.ibb.co.com/JwFPw11S/20260224-214333.jpg',
+    'https://i.ibb.co.com/Q1WY1FL/20260224-214344.jpg',
+    'https://i.ibb.co.com/x838zpxB/20260224-214353.jpg',
+    'https://i.ibb.co.com/Ng1xdrhM/20260304-165106.jpg',
+    'https://i.ibb.co.com/MFw56xC/20260304-165124.jpg',
+    'https://i.ibb.co.com/7Nj03vX9/f34e88de27563f49a919acc6adfc561c.jpg',
+    'https://i.ibb.co.com/VWWh2D9v/02d6791495904e027a31e37c93a798ea.jpg',
+    'https://i.ibb.co.com/0VzRHdvz/e1a88c47eca3dd7169171e45df632963.jpg',
+    'https://i.ibb.co.com/gq6qFCf/40218f46390ca08bb2e2311d7bcb3f8f.jpg',
+    'https://i.ibb.co.com/tMBqFwFd/20260605-185049.jpg',
+    'https://i.ibb.co.com/39JrW7Fb/20260605-185025.jpg',
+    'https://i.ibb.co.com/zz3XjR5/20260605-185138.jpg',
+    'https://i.ibb.co.com/3YPjDXRD/20260605-185217.jpg',
+    'https://i.ibb.co.com/p8nJ78R/20260605-185049.jpg',
+    'https://i.ibb.co.com/b47zHM4/20260605-184914.png',
+    'https://i.ibb.co.com/tTrFNCMr/20260922-131332.png',
+    'https://i.ibb.co.com/v4xcDwC7/20260922-131419.png',
+    'https://i.ibb.co.com/JwmbYtWx/20260922-131437.png',
+    'https://i.ibb.co.com/QjMTRS1B/20260922-131455.png',
+    'https://i.ibb.co.com/S719v5WL/20260922-131633.png',
+    'https://i.ibb.co.com/pBdK61q5/20260922-131622.png',
+    'https://i.ibb.co.com/5xBbFQWh/20260922-131545.png',
+    'https://i.ibb.co.com/0RF7dKzg/20260922-131532.png',
+    'https://i.ibb.co.com/gZMf98Gd/20260922-131522.jpg',
+    'https://i.ibb.co.com/1thy1WD5/20260922-131509.png'
+];
+const state = {
+    text: 'NEW TEXT', font: 'suki_0', align: 'left', background: '', effect: '0', size: 50, spacing: 0, opacity: 100,
+    x: 0, y: 0, scale: 1, rotate: 0,
+    strokeWidth: 0, outerWidth: 0, strokeOpacity: 100, join: 'round', strokeTarget: 'stroke',
+    shadowX: 0, shadowY: 0, shadowBlur: 0, shadowDepth: 0, shadowOpacity: 100,
+    colors: { fill: [0, 0, 1], stroke: [0, 0, 0], outer: [0, 0, 1], shadow: [0, 0, 0] }
+};
+const view = $('canvas');
+const viewCtx = view.getContext('2d');
+const images = new Map();
+let background = null, effect = null, backgroundJob = null, effectJob = null, viewLayers = null, frame = 0, activeTab = null, toastTimer = 0, history = [], step = 0;
+const fonts = new Map();
+const localImages = new Map();
+const syncers = [];
+
+function toast(message) {
+    $('toast').textContent = message;
+    $('toast').style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').style.display = 'none', 2200);
+}
+
+const workerReady = new Promise(done => {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return done();
+    navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+    navigator.serviceWorker.register('sw.js').catch(done);
+    if (navigator.serviceWorker.controller) done();
+    setTimeout(done, 2500);
+});
+
+function loadImage(url, element) {
+    if (!images.has(url)) {
+        const img = element || new Image();
+        const job = workerReady.then(() => new Promise((resolve, reject) => {
+            if (img.complete && img.naturalWidth) return resolve(img);
+            img.addEventListener('load', () => resolve(img), { once: true });
+            img.addEventListener('error', () => { images.delete(url); reject(new Error(url)); }, { once: true });
+            img.crossOrigin = 'anonymous';
+            img.src = url;
+        }));
+        images.set(url, job);
+    }
+    const job = images.get(url);
+    if (element) job.then(img => {
+        if (img === element || element.src) return;
+        element.crossOrigin = 'anonymous';
+        element.src = url;
+    }).catch(() => {});
+    return job;
+}
+
+function hsvToHex([h, s, v]) {
+    const channel = n => {
+        const k = (n + h / 60) % 6;
+        return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255).toString(16).padStart(2, '0');
+    };
+    return '#' + channel(5) + channel(3) + channel(1);
+}
+
+function hexToHsv(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, max ? d / max : 0, max];
+}
+
+function createLayers(size) {
+    const make = () => {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        return c.getContext('2d');
+    };
+    return { body: make(), depth: make(), mix: make() };
+}
+
+function reset(ctx, size) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
+    ctx.clearRect(0, 0, size, size);
+}
+
+function drawCover(ctx, img, size) {
+    const ratio = Math.max(size / img.naturalWidth, size / img.naturalHeight);
+    const w = img.naturalWidth * ratio, h = img.naturalHeight * ratio;
+    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+}
+
+function drawBody(ctx, size) {
+    const k = size / BASE;
+    reset(ctx, size);
+    ctx.translate(size / 2 + state.x * k, size / 2 + state.y * k);
+    ctx.rotate(state.rotate * Math.PI / 180);
+    ctx.scale(state.scale * k, state.scale * k);
+    ctx.font = state.size + 'px ' + state.font + ', sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.lineJoin = state.join;
+    ctx.miterLimit = 3;
+    const native = 'letterSpacing' in ctx;
+    if (native) ctx.letterSpacing = state.spacing + 'px';
+    const lines = state.text.split('\n');
+    const widths = lines.map(line => native ? ctx.measureText(line).width - state.spacing : [...line].reduce((sum, ch) => sum + ctx.measureText(ch).width + state.spacing, -state.spacing));
+    const widest = Math.max(...widths);
+    const shift = { left: 0, center: .5, right: 1 }[state.align];
+    const paint = method => lines.forEach((line, i) => {
+        const y = (i - (lines.length - 1) / 2) * state.size * 1.2;
+        let x = -widest / 2 + (widest - widths[i]) * shift;
+        if (native) return ctx[method](line, x, y);
+        for (const ch of line) {
+            ctx[method](ch, x, y);
+            x += ctx.measureText(ch).width + state.spacing;
+        }
+    });
+    const alpha = state.strokeOpacity / 100;
+    if (state.outerWidth > 0) {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = hsvToHex(state.colors.outer);
+        ctx.lineWidth = (state.strokeWidth + state.outerWidth) * 2;
+        paint('strokeText');
+    }
+    if (state.strokeWidth > 0) {
+        ctx.lineWidth = state.strokeWidth * 2;
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = '#000';
+        paint('strokeText');
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = hsvToHex(state.colors.stroke);
+        paint('strokeText');
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = hsvToHex(state.colors.fill);
+    paint('fillText');
+}
+
+function composeText(layers, size) {
+    const { body, depth, mix } = layers;
+    const k = size / BASE;
+    const color = hsvToHex(state.colors.shadow);
+    const dx = state.shadowX * k, dy = state.shadowY * k;
+    drawBody(body, size);
+    reset(mix, size);
+    mix.globalAlpha = state.shadowOpacity / 100;
+    if (state.shadowDepth > 0) {
+        reset(depth, size);
+        const length = Math.hypot(state.shadowX, state.shadowY);
+        const ux = length ? state.shadowX / length : Math.SQRT1_2;
+        const uy = length ? state.shadowY / length : Math.SQRT1_2;
+        const reach = state.shadowDepth * k;
+        const steps = Math.min(90, Math.ceil(reach));
+        for (let i = 1; i <= steps; i++) depth.drawImage(body.canvas, ux * reach * i / steps, uy * reach * i / steps);
+        depth.globalCompositeOperation = 'source-in';
+        depth.fillStyle = color;
+        depth.fillRect(0, 0, size, size);
+        mix.drawImage(depth.canvas, 0, 0);
+    }
+    if (state.shadowBlur > 0 || (!state.shadowDepth && (dx || dy))) {
+        const far = size * 2;
+        mix.shadowColor = color;
+        mix.shadowBlur = state.shadowBlur * k;
+        mix.shadowOffsetX = far + dx;
+        mix.shadowOffsetY = dy;
+        mix.drawImage(body.canvas, -far, 0);
+        mix.shadowColor = 'transparent';
+    }
+    mix.globalAlpha = 1;
+    mix.drawImage(body.canvas, 0, 0);
+    return mix.canvas;
+}
+
+function compose(ctx, layers, size) {
+    reset(ctx, size);
+    if (background) drawCover(ctx, background, size);
+    ctx.globalAlpha = state.opacity / 100;
+    ctx.drawImage(composeText(layers, size), 0, 0);
+    ctx.globalAlpha = 1;
+    if (effect) drawCover(ctx, effect, size);
+}
+
+function render() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (viewLayers) compose(viewCtx, viewLayers, view.width);
+    });
+}
+
+new ResizeObserver(() => {
+    const size = Math.round(view.clientWidth * Math.min(devicePixelRatio || 1, 2.5));
+    if (!size || size === view.width) return;
+    view.width = view.height = size;
+    viewLayers = createLayers(size);
+    compose(viewCtx, viewLayers, size);
+}).observe(view);
+
+const thumbWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    thumbWatcher.unobserve(entry.target);
+    loadImage(entry.target.dataset.url, entry.target.firstChild).catch(() => {});
+}), { root: $('gallery'), rootMargin: '0px 200px' });
+
+function imageUrl(key) {
+    return key.startsWith('local:') ? localImages.get(key) : key;
+}
+
+async function showBackground() {
+    const key = state.background;
+    const url = key && imageUrl(key);
+    $$('.thumb[data-key]').forEach(t => t.classList.toggle('active', t.dataset.key === key));
+    try {
+        const loaded = url ? await loadImage(url) : null;
+        if (state.background !== key) return;
+        background = loaded;
+        view.style.background = loaded ? 'none' : '';
+        render();
+    } catch {
+        toast('Gambar gagal dimuat');
+    }
+}
+
+function createThumb(key, url, label) {
+    const button = document.createElement('button');
+    const img = new Image();
+    button.className = 'thumb';
+    button.dataset.key = key;
+    button.dataset.url = url;
+    button.setAttribute('aria-label', label);
+    img.alt = '';
+    button.append(img);
+    button.addEventListener('click', () => {
+        loadImage(url, img).catch(() => {});
+        state.background = state.background === key ? '' : key;
+        backgroundJob = showBackground();
+        commit();
+    });
+    thumbWatcher.observe(button);
+    return button;
+}
+
+function withDelete(main, label, action) {
+    const item = document.createElement('div');
+    const remove = document.createElement('button');
+    item.className = 'item';
+    remove.className = 'del';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label', label);
+    remove.addEventListener('click', () => {
+        if (!confirm(label + '?')) return;
+        item.remove();
+        action();
+    });
+    item.append(main, remove);
+    return item;
+}
+
+let database = null;
+
+function store(name, mode, action) {
+    database = database || new Promise((resolve, reject) => {
+        const request = indexedDB.open('suki', 1);
+        request.onupgradeneeded = () => ['fonts', 'images'].forEach(n => request.result.createObjectStore(n, { keyPath: 'id', autoIncrement: true }));
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+    return database.then(db => new Promise((resolve, reject) => {
+        const transaction = db.transaction(name, mode);
+        const request = action(transaction.objectStore(name));
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onerror = transaction.onabort = () => reject(transaction.error);
+    }));
+}
+
+function forget(field, value, fallback) {
+    const mapped = history.map(entry => {
+        const data = JSON.parse(entry);
+        if (data[field] === value) data[field] = fallback;
+        return JSON.stringify(data);
+    });
+    const changed = (entry, i) => entry !== mapped[i - 1];
+    step = mapped.slice(0, step + 1).filter(changed).length - 1;
+    history = mapped.filter(changed);
+    if (state[field] === value) state[field] = fallback;
+    applyState();
+    updateHistory();
+}
+
+function addLocalImage(id, blob) {
+    const key = 'local:' + id;
+    const url = URL.createObjectURL(blob);
+    localImages.set(key, url);
+    const thumb = createThumb(key, url, 'Gambar sendiri');
+    $('btnImage').after(withDelete(thumb, 'Hapus gambar ini', () => {
+        store('images', 'readwrite', s => s.delete(id)).catch(() => {});
+        localImages.delete(key);
+        images.delete(url);
+        URL.revokeObjectURL(url);
+        forget('background', key, '');
+    }));
+    return key;
+}
+
+async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const ratio = Math.min(1, EXPORT / Math.min(img.naturalWidth, img.naturalHeight), 4096 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * ratio);
+        canvas.height = Math.round(img.naturalHeight * ratio);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png', .92));
+        if (!blob) throw new Error('empty');
+        return blob;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+$('btnImage').addEventListener('click', () => $('imageInput').click());
+$('imageInput').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    let blob;
+    try {
+        blob = await shrink(file);
+    } catch {
+        return toast('Gambar tidak bisa dibaca');
+    }
+    let id;
+    try {
+        id = await store('images', 'readwrite', s => s.add({ blob }));
+    } catch {
+        id = 'temp' + Date.now();
+        toast('Gambar tidak tersimpan permanen');
+    }
+    state.background = addLocalImage(id, blob);
+    backgroundJob = showBackground();
+    commit();
+});
+
+GALLERY.forEach((url, i) => $('gallery').append(createThumb(url, url, 'Gambar ' + (i + 1))));
+
+const pointers = new Map();
+let gesture = null;
+
+function startGesture() {
+    const [a, b] = [...pointers.values()];
+    gesture = a ? {
+        px: a.x, py: a.y, x: state.x, y: state.y, scale: state.scale, rotate: state.rotate,
+        distance: b ? Math.hypot(b.x - a.x, b.y - a.y) : 0,
+        angle: b ? Math.atan2(b.y - a.y, b.x - a.x) : 0
+    } : null;
+}
+
+view.addEventListener('pointerdown', e => {
+    view.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    startGesture();
+});
+view.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const [a, b] = [...pointers.values()];
+    if (b && gesture.distance) {
+        state.scale = Math.max(.1, gesture.scale * Math.hypot(b.x - a.x, b.y - a.y) / gesture.distance);
+        state.rotate = gesture.rotate + (Math.atan2(b.y - a.y, b.x - a.x) - gesture.angle) * 180 / Math.PI;
+    } else {
+        const k = BASE / view.clientWidth;
+        state.x = gesture.x + (a.x - gesture.px) * k;
+        state.y = gesture.y + (a.y - gesture.py) * k;
+    }
+    render();
+});
+['pointerup', 'pointercancel'].forEach(type => view.addEventListener(type, e => {
+    pointers.delete(e.pointerId);
+    startGesture();
+    if (!pointers.size) commit();
+}));
+
+function colorKey() {
+    return activeTab === 'color' ? 'fill' : activeTab === 'stroke' ? state.strokeTarget : activeTab === 'shadow' ? 'shadow' : null;
+}
+
+function paintPicker(keepInput) {
+    const key = colorKey();
+    if (!key) return;
+    const [h, s, v] = state.colors[key];
+    const hex = hsvToHex(state.colors[key]);
+    const hueColor = 'hsl(' + h + ',100%,50%)';
+    $('spectrum').style.background = 'linear-gradient(to bottom, transparent, #000), linear-gradient(to right, #fff, ' + hueColor + ')';
+    Object.assign($('spectrum').firstChild.style, { left: s * 100 + '%', top: (1 - v) * 100 + '%', background: hex });
+    Object.assign($('hue').firstChild.style, { left: h / 3.6 + '%', background: hueColor });
+    $('preview').style.background = hex;
+    if (!keepInput) $('hex').value = hex;
+}
+
+function dragArea(element, apply) {
+    const move = e => {
+        const r = element.getBoundingClientRect();
+        const clamp = n => Math.max(0, Math.min(1, n));
+        apply(state.colors[colorKey()], clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height));
+        paintPicker();
+        render();
+    };
+    element.addEventListener('pointerdown', e => { element.setPointerCapture(e.pointerId); move(e); });
+    element.addEventListener('pointermove', e => { if (element.hasPointerCapture(e.pointerId)) move(e); });
+    element.addEventListener('lostpointercapture', () => commit());
+}
+
+dragArea($('spectrum'), (color, x, y) => { color[1] = x; color[2] = 1 - y; });
+dragArea($('hue'), (color, x) => { color[0] = x * 360; });
+$('hex').addEventListener('input', e => {
+    const match = e.target.value.trim().match(/^#?([0-9a-f]{6})$/i);
+    if (!match) return;
+    state.colors[colorKey()] = hexToHsv('#' + match[1]);
+    paintPicker(true);
+    render();
+});
+$('hex').addEventListener('blur', () => { paintPicker(); commit(); });
+
+$$('input[data-key]').forEach(input => {
+    const key = input.dataset.key;
+    const output = input.previousElementSibling;
+    const show = () => output.textContent = input.value + (/opacity/i.test(key) ? '%' : '');
+    syncers.push(() => { input.value = state[key]; show(); });
+    input.addEventListener('input', () => {
+        state[key] = Number(input.value);
+        show();
+        render();
+    });
+    input.addEventListener('change', () => commit());
+});
+
+$$('[data-seg]').forEach(group => {
+    const key = group.dataset.seg;
+    const mark = () => group.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.value === state[key]));
+    syncers.push(mark);
+    group.addEventListener('click', e => {
+        if (!e.target.dataset.value) return;
+        state[key] = e.target.dataset.value;
+        mark();
+        paintPicker();
+        render();
+        commit();
+    });
+});
+
+function openTab(tab) {
+    activeTab = tab;
+    $('panel').style.display = tab ? 'block' : 'none';
+    $('gallery').style.display = tab ? 'none' : 'flex';
+    $('panel').scrollTop = 0;
+    $$('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    $$('.sec').forEach(s => s.classList.toggle('active', s.dataset.sec === tab));
+    $('picker').style.display = colorKey() ? 'block' : 'none';
+    paintPicker();
+    if (tab === 'font') fonts.forEach(entry => entry.load().catch(() => {}));
+}
+
+$$('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(activeTab === b.dataset.tab ? null : b.dataset.tab)));
+
+function markFont() {
+    fonts.forEach((entry, family) => entry.button.classList.toggle('active', family === state.font));
+}
+
+async function showFont() {
+    markFont();
+    const entry = fonts.get(state.font);
+    try {
+        if (entry) await entry.load();
+    } catch {
+        toast('Font tidak bisa dimuat');
+    }
+    render();
+}
+
+let fontJob = null;
+
+function addFont(family, label, source) {
+    const button = document.createElement('button');
+    let job = null;
+    button.textContent = label;
+    const entry = {
+        button,
+        label,
+        load() {
+            job = job || new FontFace(family, source).load().then(face => {
+                document.fonts.add(face);
+                button.style.fontFamily = family;
+                return face;
+            }).catch(error => { job = null; throw error; });
+            return job;
+        }
+    };
+    fonts.set(family, entry);
+    button.addEventListener('click', () => {
+        state.font = family;
+        fontJob = showFont();
+        commit();
+    });
+    return entry;
+}
+
+function addUploadedFont(id, label, data) {
+    const family = 'suki_u' + id;
+    const entry = addFont(family, label, data);
+    $('fontList').append(withDelete(entry.button, 'Hapus font ' + label, () => {
+        store('fonts', 'readwrite', s => s.delete(id)).catch(() => {});
+        fonts.delete(family);
+        forget('font', family, 'suki_0');
+    }));
+    return family;
+}
+
+FONT_FILES.forEach((file, i) => $('fontList').append(addFont('suki_' + i, file.replace(/\.(otf|ttf)$/i, '').replace(/_/g, ' '), 'url("font/' + encodeURIComponent(file) + '")').button));
+
+$('btnUpload').addEventListener('click', () => $('fontInput').click());
+$('fontInput').addEventListener('change', async e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    for (const file of files) {
+        const label = file.name.replace(/\.(otf|ttf|woff2?)$/i, '');
+        const existing = [...fonts].find(([, entry]) => entry.label === label);
+        if (existing) {
+            state.font = existing[0];
+            continue;
+        }
+        const data = await file.arrayBuffer();
+        try {
+            await new FontFace('suki_check', data).load();
+        } catch {
+            toast(file.name + ' bukan font valid');
+            continue;
+        }
+        let id;
+        try {
+            id = await store('fonts', 'readwrite', s => s.add({ label, data }));
+        } catch {
+            id = 'temp' + Date.now();
+            toast('Font tidak tersimpan permanen');
+        }
+        state.font = addUploadedFont(id, label, data);
+    }
+    fontJob = showFont();
+    commit();
+});
+
+function closeEditor() {
+    $('editModal').style.display = 'none';
+    $('effectMenu').style.display = 'none';
+}
+
+$('btnEdit').addEventListener('click', () => {
+    openTab(null);
+    $('textInput').value = state.text;
+    $('editModal').style.display = 'flex';
+    setTimeout(() => $('textInput').focus(), 100);
+});
+$('btnCancel').addEventListener('click', closeEditor);
+$('btnClear').addEventListener('click', () => { $('textInput').value = ''; $('textInput').focus(); });
+$('btnOk').addEventListener('click', () => {
+    const value = $('textInput').value.trim();
+    if (value) state.text = value;
+    closeEditor();
+    render();
+    commit();
+});
+$('btnEffect').addEventListener('click', () => {
+    $('effectMenu').style.display = $('effectMenu').style.display === 'flex' ? 'none' : 'flex';
+});
+async function showEffect() {
+    const choice = state.effect;
+    const url = EFFECTS[choice];
+    $$('[data-effect]').forEach(o => o.classList.toggle('active', o.dataset.effect === choice));
+    try {
+        const loaded = url ? await loadImage(url) : null;
+        if (state.effect !== choice) return;
+        effect = loaded;
+        render();
+    } catch {
+        toast('Efek gagal dimuat');
+    }
+}
+
+$$('[data-effect]').forEach(option => option.addEventListener('click', () => {
+    $('effectMenu').style.display = 'none';
+    state.effect = option.dataset.effect;
+    effectJob = showEffect();
+    commit();
+}));
+
+$('btnSave').addEventListener('click', async () => {
+    $('btnSave').disabled = true;
+    try {
+        await Promise.all([backgroundJob, effectJob, fontJob, document.fonts.ready]);
+        const output = document.createElement('canvas');
+        output.width = output.height = EXPORT;
+        compose(output.getContext('2d'), createLayers(EXPORT), EXPORT);
+        const blob = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('empty');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Logo.png';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    } catch {
+        toast('Gagal menyimpan');
+    }
+    $('btnSave').disabled = false;
+});
+
+function snapshot() {
+    const { strokeTarget, ...data } = state;
+    return JSON.stringify(data);
+}
+
+function updateHistory() {
+    $('btnUndo').disabled = step === 0;
+    $('btnRedo').disabled = step === history.length - 1;
+    try {
+        localStorage.setItem('sukiDraft', history[step]);
+    } catch {}
+}
+
+function commit() {
+    const current = snapshot();
+    if (current === history[step]) return;
+    history = history.slice(0, step + 1).concat(current).slice(-100);
+    step = history.length - 1;
+    updateHistory();
+}
+
+function applyState() {
+    syncers.forEach(sync => sync());
+    paintPicker();
+    backgroundJob = showBackground();
+    effectJob = showEffect();
+    fontJob = showFont();
+}
+
+function travel(direction) {
+    if (!history[step + direction]) return;
+    step += direction;
+    Object.assign(state, JSON.parse(history[step]));
+    applyState();
+    updateHistory();
+}
+
+$('btnUndo').addEventListener('click', () => travel(-1));
+$('btnRedo').addEventListener('click', () => travel(1));
+document.addEventListener('visibilitychange', () => { if (document.hidden) commit(); });
+
+async function start() {
+    try {
+        const draft = JSON.parse(localStorage.getItem('sukiDraft'));
+        for (const key in draft) {
+            if (key in state && typeof draft[key] === typeof state[key]) state[key] = draft[key];
+        }
+    } catch {}
+    try {
+        (await store('fonts', 'readonly', s => s.getAll())).forEach(item => addUploadedFont(item.id, item.label, item.data));
+        (await store('images', 'readonly', s => s.getAll())).forEach(item => addLocalImage(item.id, item.blob));
+    } catch {}
+    history = [snapshot()];
+    step = 0;
+    applyState();
+    updateHistory();
+}
+
+start();
+
+try {
+    if (!localStorage.getItem('waFollowed')) $('waOverlay').style.display = 'flex';
+} catch {
+    $('waOverlay').style.display = 'flex';
+}
+$('btnFollow').addEventListener('click', () => {
+    try { localStorage.setItem('waFollowed', 'true'); } catch {}
+    setTimeout(() => $('waOverlay').style.display = 'none', 300);
+});
+</script>
+</body>
+</html>
