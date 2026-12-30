@@ -27,7 +27,7 @@ main { flex: 1; min-height: 0; display: flex; align-items: center; justify-conte
 #canvas { width: min(100cqw - 20px, 100cqh - 16px, 460px); aspect-ratio: 1; touch-action: none; cursor: move; outline: 1px solid #333; background: repeating-conic-gradient(#202020 0 25%, #1a1a1a 0 50%) 0 0 / 16px 16px; }
 #dock { flex-shrink: 0; border-top: 1px solid #2a2a2a; background: #1b1b1b; }
 #gallery { height: 68px; display: flex; gap: 6px; padding: 6px 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
-#gallery::-webkit-scrollbar, #fontList::-webkit-scrollbar { display: none; }
+#gallery::-webkit-scrollbar, #fontList::-webkit-scrollbar, #textureList::-webkit-scrollbar { display: none; }
 .thumb { width: 56px; height: 56px; flex-shrink: 0; border-radius: 3px; overflow: hidden; background: #252525; }
 .thumb.active { outline: 2px solid #e6e6e6; outline-offset: -2px; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
@@ -56,7 +56,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; bo
 .hexRow { display: flex; gap: 6px; }
 #preview { width: 28px; height: 28px; flex-shrink: 0; border-radius: 3px; border: 1px solid #444; }
 #hex { flex: 1; min-width: 0; height: 28px; padding: 0 8px; background: #252525; border: 1px solid #333; border-radius: 3px; outline: none; -webkit-user-select: text; user-select: text; }
-#fontList { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
+#fontList, #textureList { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 6px; }
 #fontList button:not(.del) { flex-shrink: 0; height: 32px; padding: 0 12px; border: 1px solid #333; border-radius: 3px; font-size: 16px; white-space: nowrap; }
 #fontList button.active { border-color: #e6e6e6; background: #2c2c2c; }
 footer { height: 46px; flex-shrink: 0; display: flex; border-top: 1px solid #2a2a2a; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; }
@@ -99,6 +99,10 @@ footer button.active { color: #fff; border-top-color: #e6e6e6; }
     <div id="gallery"><button class="thumb" id="btnImage" aria-label="Tambah gambar">+</button></div>
     <input type="file" id="imageInput" accept="image/*" hidden>
     <div id="panel">
+        <div class="sec" data-sec="texture">
+            <div id="textureList"></div>
+            <label class="ctl">Scale<output></output><input type="range" data-key="textureScale" min="50" max="300"></label>
+        </div>
         <div class="sec" data-sec="font">
             <div id="fontList"></div>
             <div class="seg" data-seg="align">
@@ -149,6 +153,7 @@ footer button.active { color: #fff; border-top-color: #e6e6e6; }
 </div>
 <footer>
     <button data-tab="color">Color</button>
+    <button data-tab="texture">Texture</button>
     <button data-tab="font">Font</button>
     <button id="btnEdit">Edit</button>
     <button data-tab="stroke">Stroke</button>
@@ -175,6 +180,7 @@ const $$ = selector => document.querySelectorAll(selector);
 const BASE = 360;
 const EXPORT = 1520;
 const FONT_FILES = ['Road_Rage.otf', 'kill the noise.ttf'];
+const TEXTURE_FILES = ['texture boruto.png', 'texture Kakashi.png', 'texture Kakashi anbu.png', 'texture ruby rose.png'];
 const EFFECTS = ['', 'https://i.ibb.co.com/dsqQpTrg/20260922-131425.png', 'https://i.ibb.co.com/cP6Y3T8/20260922-131353.png'];
 const GALLERY = [
     'https://i.ibb.co.com/m5dsRdqb/20260224-193802.png',
@@ -216,7 +222,7 @@ const GALLERY = [
     'https://i.ibb.co.com/1thy1WD5/20260922-131509.png'
 ];
 const state = {
-    text: 'NEW TEXT', font: 'suki_0', align: 'left', background: '', effect: '0', size: 50, spacing: 0, opacity: 100,
+    text: 'NEW TEXT', font: 'suki_0', align: 'left', background: '', texture: '', textureScale: 100, effect: '0', size: 50, spacing: 0, opacity: 100,
     x: 0, y: 0, scale: 1, rotate: 0,
     strokeWidth: 0, outerWidth: 0, strokeOpacity: 100, join: 'round', strokeTarget: 'stroke',
     shadowX: 0, shadowY: 0, shadowBlur: 0, shadowDepth: 0, shadowOpacity: 100,
@@ -225,7 +231,7 @@ const state = {
 const view = $('canvas');
 const viewCtx = view.getContext('2d');
 const images = new Map();
-let background = null, effect = null, backgroundJob = null, effectJob = null, viewLayers = null, frame = 0, activeTab = null, toastTimer = 0, history = [], step = 0;
+let background = null, effect = null, texture = null, backgroundJob = null, effectJob = null, textureJob = null, viewLayers = null, frame = 0, activeTab = null, toastTimer = 0, history = [], step = 0;
 const fonts = new Map();
 const localImages = new Map();
 const syncers = [];
@@ -288,7 +294,7 @@ function createLayers(size) {
         c.width = c.height = size;
         return c.getContext('2d');
     };
-    return { body: make(), depth: make(), mix: make() };
+    return { body: make(), depth: make(), mix: make(), fill: make() };
 }
 
 function reset(ctx, size) {
@@ -306,30 +312,38 @@ function drawCover(ctx, img, size) {
     ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
 }
 
-function drawBody(ctx, size) {
+function drawBody(ctx, size, fill, depth) {
     const k = size / BASE;
-    reset(ctx, size);
-    ctx.translate(size / 2 + state.x * k, size / 2 + state.y * k);
-    ctx.rotate(state.rotate * Math.PI / 180);
-    ctx.scale(state.scale * k, state.scale * k);
-    ctx.font = state.size + 'px ' + state.font + ', sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.lineJoin = state.join;
-    ctx.miterLimit = 3;
     const native = 'letterSpacing' in ctx;
-    if (native) ctx.letterSpacing = state.spacing + 'px';
+    const setup = target => {
+        reset(target, size);
+        target.translate(size / 2 + state.x * k, size / 2 + state.y * k);
+        target.rotate(state.rotate * Math.PI / 180);
+        target.scale(state.scale * k, state.scale * k);
+        target.font = state.size + 'px ' + state.font + ', sans-serif';
+        target.textBaseline = 'middle';
+        target.textAlign = 'left';
+        target.lineJoin = state.join;
+        target.miterLimit = 3;
+        if (native) target.letterSpacing = state.spacing + 'px';
+    };
+    setup(ctx);
     const lines = state.text.split('\n');
     const widths = lines.map(line => native ? ctx.measureText(line).width - state.spacing : [...line].reduce((sum, ch) => sum + ctx.measureText(ch).width + state.spacing, -state.spacing));
     const widest = Math.max(...widths);
     const shift = { left: 0, center: .5, right: 1 }[state.align];
-    const paint = method => lines.forEach((line, i) => {
+    const paint = (target, method, onGlyph) => lines.forEach((line, i) => {
         const y = (i - (lines.length - 1) / 2) * state.size * 1.2;
         let x = -widest / 2 + (widest - widths[i]) * shift;
-        if (native) return ctx[method](line, x, y);
+        if (native) {
+            target[method](line, x, y);
+            if (onGlyph) onGlyph(line, x, y);
+            return;
+        }
         for (const ch of line) {
-            ctx[method](ch, x, y);
-            x += ctx.measureText(ch).width + state.spacing;
+            target[method](ch, x, y);
+            if (onGlyph) onGlyph(ch, x, y);
+            x += target.measureText(ch).width + state.spacing;
         }
     });
     const alpha = state.strokeOpacity / 100;
@@ -337,30 +351,66 @@ function drawBody(ctx, size) {
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = hsvToHex(state.colors.outer);
         ctx.lineWidth = (state.strokeWidth + state.outerWidth) * 2;
-        paint('strokeText');
+        paint(ctx, 'strokeText');
     }
     if (state.strokeWidth > 0) {
         ctx.lineWidth = state.strokeWidth * 2;
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'destination-out';
         ctx.strokeStyle = '#000';
-        paint('strokeText');
+        paint(ctx, 'strokeText');
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = alpha;
         ctx.strokeStyle = hsvToHex(state.colors.stroke);
-        paint('strokeText');
+        paint(ctx, 'strokeText');
     }
     ctx.globalAlpha = 1;
+    if (texture && texture.naturalWidth && texture.naturalHeight) {
+        setup(fill);
+        fill.fillStyle = '#000';
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        paint(fill, 'fillText', (txt, x, y) => {
+            if (!txt.trim()) return;
+            const m = fill.measureText(txt);
+            minX = Math.min(minX, x - (m.actualBoundingBoxLeft ?? 0));
+            maxX = Math.max(maxX, x + (m.actualBoundingBoxRight ?? m.width));
+            minY = Math.min(minY, y - (m.actualBoundingBoxAscent ?? state.size * .5));
+            maxY = Math.max(maxY, y + (m.actualBoundingBoxDescent ?? state.size * .5));
+        });
+        if (isFinite(minX) && maxX > minX && maxY > minY) {
+            const boxW = maxX - minX, boxH = maxY - minY;
+            const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+            const ratio = Math.max((boxW + 2) / texture.naturalWidth, (boxH + 2) / texture.naturalHeight) * (state.textureScale / 100);
+            const w = texture.naturalWidth * ratio, h = texture.naturalHeight * ratio;
+            fill.globalCompositeOperation = 'source-in';
+            if (state.textureScale >= 100) {
+                fill.drawImage(texture, cx - w / 2, cy - h / 2, w, h);
+            } else {
+                setup(depth);
+                const sx = cx - w / 2 - Math.ceil((cx - w / 2 - (minX - 1)) / w) * w;
+                const sy = cy - h / 2 - Math.ceil((cy - h / 2 - (minY - 1)) / h) * h;
+                for (let ty = sy; ty < maxY + 1; ty += h) {
+                    for (let tx = sx; tx < maxX + 1; tx += w) depth.drawImage(texture, tx, ty, w, h);
+                }
+                fill.setTransform(1, 0, 0, 1, 0, 0);
+                fill.drawImage(depth.canvas, 0, 0);
+            }
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.drawImage(fill.canvas, 0, 0);
+        }
+        return;
+    }
     ctx.fillStyle = hsvToHex(state.colors.fill);
-    paint('fillText');
+    paint(ctx, 'fillText');
 }
 
 function composeText(layers, size) {
-    const { body, depth, mix } = layers;
+    const { body, depth, mix, fill } = layers;
     const k = size / BASE;
     const color = hsvToHex(state.colors.shadow);
     const dx = state.shadowX * k, dy = state.shadowY * k;
-    drawBody(body, size);
+    drawBody(body, size, fill, depth);
     reset(mix, size);
     mix.globalAlpha = state.shadowOpacity / 100;
     if (state.shadowDepth > 0) {
@@ -646,7 +696,7 @@ $('hex').addEventListener('blur', () => { paintPicker(); commit(); });
 $$('input[data-key]').forEach(input => {
     const key = input.dataset.key;
     const output = input.previousElementSibling;
-    const show = () => output.textContent = input.value + (/opacity/i.test(key) ? '%' : '');
+    const show = () => output.textContent = input.value + (/opacity|scale/i.test(key) ? '%' : '');
     syncers.push(() => { input.value = state[key]; show(); });
     input.addEventListener('input', () => {
         state[key] = Number(input.value);
@@ -680,6 +730,7 @@ function openTab(tab) {
     $('picker').style.display = colorKey() ? 'block' : 'none';
     paintPicker();
     if (tab === 'font') fonts.forEach(entry => entry.load().catch(() => {}));
+    if (tab === 'texture') $$('#textureList .thumb').forEach(b => loadImage(b.dataset.url, b.firstChild).catch(() => {}));
 }
 
 $$('[data-tab]').forEach(b => b.addEventListener('click', () => openTab(activeTab === b.dataset.tab ? null : b.dataset.tab)));
@@ -738,6 +789,37 @@ function addUploadedFont(id, label, data) {
 }
 
 FONT_FILES.forEach((file, i) => $('fontList').append(addFont('suki_' + i, file.replace(/\.(otf|ttf)$/i, '').replace(/_/g, ' '), 'url("font/' + encodeURIComponent(file) + '")').button));
+
+async function showTexture() {
+    const url = state.texture;
+    $$('#textureList .thumb').forEach(t => t.classList.toggle('active', t.dataset.url === url));
+    try {
+        const loaded = url ? await loadImage(url) : null;
+        if (state.texture !== url) return;
+        texture = loaded;
+        render();
+    } catch {
+        toast('Texture gagal dimuat');
+    }
+}
+
+TEXTURE_FILES.forEach((file, i) => {
+    const url = 'texture/' + encodeURIComponent(file);
+    const button = document.createElement('button');
+    const img = new Image();
+    button.className = 'thumb';
+    button.dataset.url = url;
+    button.setAttribute('aria-label', 'Texture ' + (i + 1));
+    img.alt = '';
+    button.append(img);
+    button.addEventListener('click', () => {
+        loadImage(url, img).catch(() => {});
+        state.texture = state.texture === url ? '' : url;
+        textureJob = showTexture();
+        commit();
+    });
+    $('textureList').append(button);
+});
 
 $('btnUpload').addEventListener('click', () => $('fontInput').click());
 $('fontInput').addEventListener('change', async e => {
@@ -817,7 +899,7 @@ $$('[data-effect]').forEach(option => option.addEventListener('click', () => {
 $('btnSave').addEventListener('click', async () => {
     $('btnSave').disabled = true;
     try {
-        await Promise.all([backgroundJob, effectJob, fontJob, document.fonts.ready]);
+        await Promise.all([backgroundJob, effectJob, textureJob, fontJob, document.fonts.ready]);
         const output = document.createElement('canvas');
         output.width = output.height = EXPORT;
         compose(output.getContext('2d'), createLayers(EXPORT), EXPORT);
@@ -860,6 +942,7 @@ function applyState() {
     paintPicker();
     backgroundJob = showBackground();
     effectJob = showEffect();
+    textureJob = showTexture();
     fontJob = showFont();
 }
 
